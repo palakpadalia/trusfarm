@@ -1,0 +1,460 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "naming_series:",
+ "creation": "2026-12-17 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "editable_grid": 0,
+ "field_order": [
+  "sec_links",
+  "naming_series",
+  "opportunity",
+  "party_type",
+  "party",
+  "party_name",
+  "col_links",
+  "supplier_quotation",
+  "supplier",
+  "quotation",
+  "company",
+  "posting_date",
+  "sec_item",
+  "item_code",
+  "item_name",
+  "grade",
+  "col_item",
+  "qty",
+  "uom",
+  "exchange_rate",
+  "rodtep_percent",
+  "sec_costs",
+  "supplier_rate",
+  "transport_charges",
+  "cha_port_charges",
+  "col_costs",
+  "freight_usd",
+  "insurance_usd",
+  "sec_selling",
+  "selling_rate_usd",
+  "col_selling",
+  "target_margin_percent",
+  "suggested_rate_usd",
+  "sec_result",
+  "goods_cost",
+  "freight_inr",
+  "insurance_inr",
+  "total_cost",
+  "col_result_1",
+  "sales_usd",
+  "sales_inr",
+  "fob_value",
+  "fob_value_usd",
+  "col_result_2",
+  "margin",
+  "margin_percent",
+  "expected_rodtep",
+  "expected_profit",
+  "sec_currency",
+  "selling_currency",
+  "company_currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "sec_links",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "EC-.YYYY.-",
+   "default": "EC-.YYYY.-",
+   "reqd": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "opportunity",
+   "fieldtype": "Link",
+   "label": "Opportunity",
+   "options": "Opportunity",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType",
+   "fetch_from": "opportunity.opportunity_from",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type",
+   "fetch_from": "opportunity.party_name",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "Party Name",
+   "fetch_from": "opportunity.customer_name",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_links",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier_quotation",
+   "fieldtype": "Link",
+   "label": "Supplier Quotation",
+   "options": "Supplier Quotation"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "fetch_from": "supplier_quotation.supplier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sec_item",
+   "fieldtype": "Section Break",
+   "label": "Item"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "fetch_from": "item_code.item_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "grade",
+   "fieldtype": "Data",
+   "label": "Grade",
+   "fetch_from": "item_code.variety",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_item",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "reqd": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "Unit",
+   "options": "UOM",
+   "fetch_from": "item_code.stock_uom",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate (INR per USD)",
+   "reqd": 1,
+   "precision": "4",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "rodtep_percent",
+   "fieldtype": "Percent",
+   "label": "RoDTEP %",
+   "description": "Sample rate from the item; confirm before quoting."
+  },
+  {
+   "fieldname": "sec_costs",
+   "fieldtype": "Section Break",
+   "label": "Costs"
+  },
+  {
+   "fieldname": "supplier_rate",
+   "fieldtype": "Currency",
+   "label": "Supplier Rate per Unit (INR)",
+   "options": "company_currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "transport_charges",
+   "fieldtype": "Currency",
+   "label": "Transport to Port (INR)",
+   "options": "company_currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cha_port_charges",
+   "fieldtype": "Currency",
+   "label": "CHA and Port Charges (INR)",
+   "options": "company_currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "col_costs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "freight_usd",
+   "fieldtype": "Currency",
+   "label": "Freight (USD)",
+   "options": "selling_currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "insurance_usd",
+   "fieldtype": "Currency",
+   "label": "Insurance (USD)",
+   "options": "selling_currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sec_selling",
+   "fieldtype": "Section Break",
+   "label": "Selling Price"
+  },
+  {
+   "fieldname": "selling_rate_usd",
+   "fieldtype": "Currency",
+   "label": "Selling Price per Unit (USD)",
+   "options": "selling_currency",
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_selling",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "target_margin_percent",
+   "fieldtype": "Percent",
+   "label": "Target Margin %",
+   "description": "Margin on sales. Fills the suggested price below."
+  },
+  {
+   "fieldname": "suggested_rate_usd",
+   "fieldtype": "Currency",
+   "label": "Suggested Price per Unit (USD)",
+   "options": "selling_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_result",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "goods_cost",
+   "fieldtype": "Currency",
+   "label": "Goods Cost",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "freight_inr",
+   "fieldtype": "Currency",
+   "label": "Freight (INR)",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "insurance_inr",
+   "fieldtype": "Currency",
+   "label": "Insurance (INR)",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total Cost",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_result_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_usd",
+   "fieldtype": "Currency",
+   "label": "Sales (USD)",
+   "options": "selling_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_inr",
+   "fieldtype": "Currency",
+   "label": "Sales (INR)",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fob_value",
+   "fieldtype": "Currency",
+   "label": "FOB Value (INR)",
+   "options": "company_currency",
+   "description": "Sales minus freight and insurance.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fob_value_usd",
+   "fieldtype": "Currency",
+   "label": "FOB Value (USD)",
+   "options": "selling_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_result_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "margin",
+   "fieldtype": "Currency",
+   "label": "Margin",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin %",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_rodtep",
+   "fieldtype": "Currency",
+   "label": "Expected RoDTEP",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_profit",
+   "fieldtype": "Currency",
+   "label": "Expected Profit",
+   "options": "company_currency",
+   "description": "Margin plus expected RoDTEP.",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_currency",
+   "fieldtype": "Section Break",
+   "label": "Currency",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "selling_currency",
+   "fieldtype": "Link",
+   "label": "Selling Currency",
+   "options": "Currency",
+   "default": "USD",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "company_currency",
+   "fieldtype": "Link",
+   "label": "Company Currency",
+   "options": "Currency",
+   "fetch_from": "company.default_currency",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-17 20:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "TrusFarm Export",
+ "name": "Export Costing",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "party_name",
+ "track_changes": 1,
+ "description": "Cost and margin of one quoted item. Internal: never printed or sent to the buyer."
+}

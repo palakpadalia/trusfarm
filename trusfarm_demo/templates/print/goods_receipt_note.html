@@ -1,0 +1,38 @@
+{#- Goods Receipt Note (Purchase Receipt) for the warehouse: quantities, batches, QC. No prices. -#}
+{% import "trusfarm_demo/templates/print/export_macros.html" as ex %}
+{% set ctx = purchase_print_context(doc) %}
+{{ ex.styles() }}
+<div class="tf-doc">
+	{{ ex.header(ctx, "GOODS RECEIPT NOTE", "Received at warehouse") }}
+	{{ ex.purchase_parties(ctx, "Goods receipt note") }}
+	<table class="tf-items">
+		<colgroup><col style="width:4%"><col style="width:27%"><col style="width:18%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:8%"><col style="width:10%"></colgroup>
+		<thead><tr><th>#</th><th>Item</th><th>Batch / expiry</th><th class="num">Received (MT)</th><th class="num">Accepted (MT)</th><th class="num">Rejected (MT)</th><th class="num">Bags</th><th>QC</th></tr></thead>
+		<tbody>
+		{% for r in ctx.lines %}
+			<tr>
+				<td>{{ loop.index }}</td>
+				<td>{{ ex.purchase_description(r) }}{% if r.hsn %}<div class="tf-sub">HSN {{ r.hsn }}</div>{% endif %}</td>
+				<td>{% for b in r.batches %}<div>{{ b.batch }}{% if b.expiry %}<div class="tf-sub">Expiry {{ b.expiry }}</div>{% endif %}</div>{% else %}<span class="tf-sub">Set on receipt</span>{% endfor %}</td>
+				<td class="num">{{ "{:,.3f}".format(r.received_mt) }}</td>
+				<td class="num">{{ "{:,.3f}".format(r.qty_mt) }}</td>
+				<td class="num">{{ "{:,.3f}".format(r.rejected_mt) if r.rejected_mt else "—" }}</td>
+				<td class="num">{{ "{:,}".format(r.received_bags) if r.received_bags else "—" }}</td>
+				<td>{{ r.qc or "Pending" }}</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	<div class="tf-two">
+		<div class="tf-block">
+			<div class="tf-label">Checked on receipt</div>
+			<div>Count of bags, weight, condition of packing and quality sample drawn for testing.</div>
+		</div>
+		<div class="tf-block">
+			<div class="tf-label">Received by</div>
+			<div class="tf-space" style="height:28px"></div>
+			<div class="tf-sub">Warehouse in-charge, name and signature</div>
+		</div>
+	</div>
+	{{ ex.closing(ctx, "", show_lut=False) }}
+</div>
