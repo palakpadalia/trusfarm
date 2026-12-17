@@ -1,0 +1,101 @@
+{#- Export Quotation (Quotation only): the price offer sent to a foreign buyer.
+    Shows the offer, quality, packing and terms. Never shows supplier rates, costs or margins. -#}
+{% import "trusfarm_demo/templates/print/export_macros.html" as ex %}
+{% set ctx = export_print_context(doc) %}
+{% set q = quotation_print_context(doc) %}
+{{ ex.styles() }}
+<style>
+	.tf-offer { margin-top: 8px; border: 1px solid #c9ced4; border-left: 3px solid #930007; padding: 6px 8px; }
+	.tf-offer b { color: #930007; }
+	.tf-cond { margin: 0; padding-left: 14px; }
+	.tf-cond li { margin: 1px 0; }
+	.tf-accept .tf-space { height: 40px; }
+</style>
+<div class="tf-doc">
+	{{ ex.header(ctx, "QUOTATION", "Export of goods") }}
+
+	<div class="tf-grid">
+		{{ ex.party("From", ctx.exporter, [("IEC", ctx.exporter.iec), ("GSTIN", ctx.exporter.gstin), ("Email", ctx.exporter.email), ("Phone", ctx.exporter.phone)]) }}
+		<div class="tf-party">
+			<div class="tf-label">Quotation</div>
+			<div>No.: <b>{{ ctx.number }}</b></div>
+			{% if ctx.date %}<div>Date: <b>{{ ctx.date }}</b></div>{% endif %}
+			{% if ctx.valid_till %}<div>Valid until: <b>{{ ctx.valid_till }}</b></div>{% endif %}
+			{% if q.enquiry %}<div>Your enquiry: <b>{{ q.enquiry }}</b></div>{% endif %}
+		</div>
+	</div>
+	<div class="tf-grid" style="border-top:0">
+		{{ ex.party("To", ctx.buyer, [("Attention", q.contact), ("Email", q.contact_email)]) }}
+		<div class="tf-party">
+			<div class="tf-label">Price basis</div>
+			{% if ctx.incoterm %}<div><b>{{ ctx.incoterm }}</b></div>{% endif %}
+			<div>Currency: <b>{{ ctx.currency }}</b>, per metric ton (MT)</div>
+			{% if ctx.shipping.port_of_loading %}<div>Port of loading: {{ ctx.shipping.port_of_loading }}</div>{% endif %}
+			{% if ctx.shipping.port_of_discharge %}<div>Port of discharge: {{ ctx.shipping.port_of_discharge }}</div>{% endif %}
+		</div>
+	</div>
+
+	<div class="tf-offer">
+		We are pleased to offer the goods below{% if ctx.incoterm %} on <b>{{ ctx.incoterm }}</b> terms{% endif %}{% if ctx.valid_till %}, valid until <b>{{ ctx.valid_till }}</b>{% endif %}.
+	</div>
+
+	<table class="tf-items">
+		<colgroup><col style="width:5%"><col style="width:45%"><col style="width:11%"><col style="width:11%"><col style="width:13%"><col style="width:15%"></colgroup>
+		<thead><tr><th>#</th><th>Product, quality and packing</th><th>HSN</th><th class="num">Qty (MT)</th><th class="num">Price ({{ ctx.currency }}/MT)</th><th class="num">Amount ({{ ctx.currency }})</th></tr></thead>
+		<tbody>
+		{% for r in q.lines %}
+			<tr>
+				<td>{{ loop.index }}</td>
+				<td><b>{{ r.description }}</b>
+					{% if r.grade %}<div class="tf-sub">Grade: {{ r.grade }}</div>{% endif %}
+					{% if r.specs %}<div class="tf-sub">Quality: {{ r.specs | join("; ") }}</div>{% endif %}
+					{% if r.bags %}<div class="tf-sub">Packing: {{ "{:,}".format(r.bags) }} bags{% if q.bag %} of {{ q.bag }}{% endif %}</div>{% endif %}
+				</td>
+				<td>{{ r.hsn }}</td>
+				<td class="num">{{ "{:,.3f}".format(r.qty_mt) }}</td>
+				<td class="num">{{ "{:,.2f}".format(r.rate) }}</td>
+				<td class="num">{{ "{:,.2f}".format(r.amount) }}</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+		<tfoot><tr><td colspan="3">Total</td><td class="num">{{ "{:,.3f}".format(ctx.total_qty) }}</td><td></td><td class="num">{{ ctx.currency }} {{ "{:,.2f}".format(ctx.total) }}</td></tr></tfoot>
+	</table>
+	<div class="tf-words"><span class="tf-label">Amount in words</span> {{ ctx.in_words }}</div>
+
+	<div class="tf-two">
+		<div class="tf-block">
+			<div class="tf-label">Payment terms</div>
+			{% for t in ctx.payment_terms %}<div>{{ t }}</div>{% else %}<div>As agreed</div>{% endfor %}
+		</div>
+		<div class="tf-block">
+			<div class="tf-label">Shipment</div>
+			<div>{{ ctx.shipment_period or "Within 30 days of order confirmation and advance received" }}</div>
+			<div>Container: {{ q.container }}</div>
+			<div>Country of origin: India</div>
+		</div>
+	</div>
+
+	<div class="tf-block">
+		<div class="tf-label">Terms of this offer</div>
+		<ul class="tf-cond">
+			<li>Prices are in {{ ctx.currency }} per metric ton{% if ctx.incoterm %}, {{ ctx.incoterm }}{% endif %}, and hold {% if ctx.valid_till %}until {{ ctx.valid_till }}{% else %}for 7 days from the quotation date{% endif %}, subject to space on the vessel.</li>
+			<li>Quality as stated above, checked by an independent lab before loading. Phytosanitary certificate, certificate of origin and fumigation certificate are included.</li>
+			<li>Weight and quality at the time of loading are final.</li>
+			<li>Exported under LUT, so no Indian GST is charged on this offer.</li>
+			<li>A proforma invoice with bank details follows once you confirm the order.</li>
+		</ul>
+	</div>
+
+	<div class="tf-two">
+		<div class="tf-block tf-accept">
+			<div class="tf-label">Accepted by the buyer</div>
+			<div class="tf-space"></div>
+			<div class="tf-sub">Name, signature, company stamp and date</div>
+		</div>
+		<div class="tf-block tf-sign">
+			<div>For <b>{{ ctx.exporter.name }}</b></div>
+			<div class="tf-space"></div>
+			<div class="tf-sub">Authorised signatory</div>
+		</div>
+	</div>
+</div>

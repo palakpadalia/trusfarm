@@ -1,0 +1,29 @@
+{#- Export Packing List, for Sales Invoice. No prices, no bank details. -#}
+{% import "trusfarm_demo/templates/print/export_macros.html" as ex %}
+{% set ctx = export_print_context(doc) %}
+{{ ex.styles() }}
+<div class="tf-doc">
+	{{ ex.header(ctx, "PACKING LIST", "Export of goods") }}
+	{{ ex.parties(ctx, "Against invoice") }}
+	{{ ex.shipping(ctx) }}
+	<table class="tf-items">
+		<colgroup><col style="width:5%"><col style="width:28%"><col style="width:20%"><col style="width:11%"><col style="width:8%"><col style="width:14%"><col style="width:14%"></colgroup>
+		<thead><tr><th>#</th><th>Description of goods</th><th>Batch / expiry</th><th class="num">Qty (MT)</th><th class="num">Bags</th><th class="num">Net (kg)</th><th class="num">Gross (kg)</th></tr></thead>
+		<tbody>
+		{% for r in ctx.lines %}
+			<tr>
+				<td>{{ loop.index }}</td>
+				<td><b>{{ r.description }}</b>{% if r.grade %}<div class="tf-sub">Grade: {{ r.grade }}</div>{% endif %}{% if r.hsn %}<div class="tf-sub">HSN {{ r.hsn }}</div>{% endif %}</td>
+				<td>{% for b in r.batches %}<div>{{ b.batch }}{% if b.expiry %}<div class="tf-sub">Expiry {{ b.expiry }}</div>{% endif %}</div>{% else %}—{% endfor %}</td>
+				<td class="num">{{ "{:,.3f}".format(r.qty_mt) }}</td>
+				<td class="num">{{ "{:,}".format(r.bags) if r.bags else "—" }}</td>
+				<td class="num">{{ "{:,.2f}".format(r.net_kg) }}</td>
+				<td class="num">{{ "{:,.2f}".format(r.gross_kg) if r.gross_kg else "—" }}</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+		<tfoot><tr><td colspan="3">Total</td><td class="num">{{ "{:,.3f}".format(ctx.total_qty) }}</td><td class="num">{{ "{:,}".format(ctx.packing.bags) if ctx.packing.bags else "—" }}</td><td class="num">{{ "{:,.2f}".format(ctx.packing.net_kg) }}</td><td class="num">{{ "{:,.2f}".format(ctx.packing.gross_kg) if ctx.packing.gross_kg else "—" }}</td></tr></tfoot>
+	</table>
+	{% if ctx.packing.bags %}<div class="tf-words"><span class="tf-label">Packing</span> {{ "{:,}".format(ctx.packing.bags) }} bags of {{ "{:g}".format(ctx.packing.bag_net) }} kg net ({{ "{:g}".format(ctx.packing.bag_gross) }} kg gross) each</div>{% endif %}
+	{{ ex.closing(ctx, "", show_lut=False) }}
+</div>

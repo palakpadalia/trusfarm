@@ -1,0 +1,147 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 23:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "sec_gst",
+  "gst_export_days",
+  "col_gst",
+  "gst_warning_days",
+  "gst_tax_template",
+  "sec_money",
+  "export_payment_months",
+  "col_money",
+  "rodtep_valid_until",
+  "low_margin_percent",
+  "sec_alerts",
+  "alert_role"
+ ],
+ "fields": [
+  {
+   "fieldname": "sec_gst",
+   "fieldtype": "Section Break",
+   "label": "GST 0.1% merchant export"
+  },
+  {
+   "fieldname": "gst_export_days",
+   "fieldtype": "Int",
+   "label": "GST Export Days",
+   "default": "90",
+   "reqd": 1,
+   "non_negative": 1,
+   "description": "Goods bought at 0.1% GST must be exported within this many days of the supplier's invoice."
+  },
+  {
+   "fieldname": "col_gst",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gst_warning_days",
+   "fieldtype": "Int",
+   "label": "GST Warning Days",
+   "default": "15",
+   "reqd": 1,
+   "non_negative": 1,
+   "description": "Warn (amber) when this many days or fewer are left to export."
+  },
+  {
+   "fieldname": "gst_tax_template",
+   "fieldtype": "Link",
+   "options": "Item Tax Template",
+   "label": "GST 0.1% Item Tax Template",
+   "default": "GST 0.1% Merchant Export - TF",
+   "reqd": 1,
+   "description": "Purchase lines with this tax template are tracked in the GST 90-day tracker."
+  },
+  {
+   "fieldname": "sec_money",
+   "fieldtype": "Section Break",
+   "label": "Export money"
+  },
+  {
+   "fieldname": "export_payment_months",
+   "fieldtype": "Int",
+   "label": "Export Payment Months",
+   "default": "9",
+   "reqd": 1,
+   "non_negative": 1,
+   "description": "Export proceeds must be received within this many months of the shipment date."
+  },
+  {
+   "fieldname": "col_money",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rodtep_valid_until",
+   "fieldtype": "Date",
+   "label": "RoDTEP Valid Until",
+   "default": "2026-12-31",
+   "reqd": 1,
+   "description": "Last date of the current RoDTEP scheme. RoDTEP still to claim is flagged against this date."
+  },
+  {
+   "fieldname": "low_margin_percent",
+   "label": "Low Margin Below (%)",
+   "fieldtype": "Percent",
+   "default": "8",
+   "description": "Dashboards show a shipment in red when its net value is under this share of its sales value."
+  },
+  {
+   "fieldname": "sec_alerts",
+   "fieldtype": "Section Break",
+   "label": "Alerts"
+  },
+  {
+   "fieldname": "alert_role",
+   "fieldtype": "Link",
+   "options": "Role",
+   "label": "Alert Role",
+   "default": "System Manager",
+   "reqd": 1,
+   "description": "In-app notifications (no emails) for late documents, overdue payments and the GST warning go to users with this role."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-17 23:59:00.000000",
+ "modified_by": "Administrator",
+ "module": "TrusFarm Export",
+ "name": "TrusFarm Export Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1
+  },
+  {
+   "role": "Stock User",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "description": "Limits used by the Order Status, GST 90-Day Tracker and Documents Due reports and the daily alerts."
+}

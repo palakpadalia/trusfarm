@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TrusFarm export demo: the flow</title>
+<style>
+	:root {
+		--ink: #1f2933; --muted: #5f6b7a; --line: #d9dee5; --bg: #f6f7f9; --card: #ffffff;
+		--erp: #2f6fde; --erp-bg: #e8f0fd;
+		--exim: #b4570f; --exim-bg: #fdf0e3;
+		--ours: #1d7a4f; --ours-bg: #e4f4ec;
+		--red: #c62f2f; --amber: #b7791f; --green: #1d7a4f;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; font: 13px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+	.page { max-width: 1500px; margin: 0 auto; padding: 22px 26px 30px; }
+	header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 14px; }
+	h1 { margin: 0; font-size: 22px; letter-spacing: -0.2px; }
+	.sub { color: var(--muted); margin-top: 3px; }
+	.legend { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+	.tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+	.erp { color: var(--erp); background: var(--erp-bg); }
+	.exim { color: var(--exim); background: var(--exim-bg); }
+	.ours { color: var(--ours); background: var(--ours-bg); }
+	.ref { color: #fff; background: #3d4852; }
+	h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 18px 0 8px; }
+
+	/* the order journey: two rows of four, read like a Z */
+	.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 30px; position: relative; }
+	.stage { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px 10px; position: relative; }
+	.stage .num { position: absolute; top: -11px; left: 12px; background: var(--ink); color: #fff; width: 22px; height: 22px; border-radius: 50%;
+		display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+	.stage h3 { margin: 4px 0 2px; font-size: 14px; }
+	.stage .who { color: var(--muted); font-size: 11.5px; margin-bottom: 6px; }
+	.stage ul { margin: 0; padding: 0; list-style: none; }
+	.stage li { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 3px 0; border-top: 1px dashed #eef0f3; }
+	.stage li:first-child { border-top: 0; }
+	.gate { margin-top: 7px; padding: 5px 8px; border-left: 3px solid var(--red); background: #fdf1f1; font-size: 11.5px; border-radius: 0 6px 6px 0; }
+	.gate b { color: var(--red); }
+	.demo { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+	/* arrows between stages */
+	.stage:not(:nth-child(4n))::after { content: "→"; position: absolute; right: -24px; top: 42%; font-size: 20px; color: #9aa5b1; }
+	.stage:nth-child(4)::before { content: "↓"; position: absolute; bottom: -27px; right: 40%; font-size: 20px; color: #9aa5b1; }
+	.row2 { direction: rtl; }
+	.row2 > .stage { direction: ltr; }
+	.row2 .stage::after { content: none; }
+	.row2 .stage::before { content: none; }
+	.row2 .stage:not(:first-child)::after { content: "←"; position: absolute; right: -24px; left: auto; top: 42%; font-size: 20px; color: #9aa5b1; }
+
+	.band { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-top: 6px; }
+	.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+	.tower { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+	.tower .t { border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px; }
+	.tower .t h4 { margin: 0 0 3px; font-size: 13px; }
+	.pill { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+	.p-green { background: #e4f4ec; color: var(--green); } .p-amber { background: #fdf3e1; color: var(--amber); } .p-red { background: #fdeaea; color: var(--red); }
+
+	.path { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; counter-reset: s; }
+	.path div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 7px 6px; font-size: 11.5px; position: relative; min-height: 74px; }
+	.path div::before { counter-increment: s; content: counter(s); display: block; font-weight: 700; font-size: 15px; color: var(--erp); }
+	.path em { display: block; font-style: normal; color: var(--muted); margin-top: 3px; }
+
+	ol.steps { margin: 4px 0 0; padding-left: 18px; }
+	ol.steps li { margin: 4px 0; }
+	code { font: 11.5px/1.4 SFMono-Regular, Menlo, Consolas, monospace; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+	ul.rules { margin: 4px 0 0; padding-left: 18px; }
+	ul.rules li { margin: 3px 0; }
+	.note { color: var(--muted); font-size: 11.5px; margin-top: 8px; }
+
+	@media print {
+		@page { size: A3 landscape; margin: 10mm; }
+		body { background: #fff; }
+		.page { padding: 0; max-width: none; }
+		.stage, .box, .path div { break-inside: avoid; }
+	}
+</style>
+</head>
+<body>
+<div class="page">
+	<header>
+		<div>
+			<h1>TrusFarm export demo: the flow</h1>
+			<div class="sub">One export order from inquiry to money in the bank, the screens that carry it, and how we keep the demo data ready. All buyers, suppliers and numbers are fictional.</div>
+		</div>
+		<div class="legend">
+			<span class="tag erp">Standard ERPNext</span>
+			<span class="tag exim">Finbyz EXIM</span>
+			<span class="tag ours">Built for TrusFarm</span>
+			<span class="tag ref">TF-xx demo order</span>
+		</div>
+	</header>
+
+	<h2>The order journey</h2>
+	<div class="flow">
+		<div class="stage"><span class="num">1</span>
+			<h3>Inquiry</h3><div class="who">Sales · buyer asks for goods</div>
+			<ul>
+				<li>Lead <span class="tag erp">ERPNext</span></li>
+				<li>Opportunity <span class="tag erp">ERPNext</span></li>
+				<li>Clean Lead form, notes, follow-ups <span class="tag ours">Ours</span></li>
+			</ul>
+			<div class="demo"><span class="tag ref">TF-12</span> Lionbay asks for 14 MT cumin (live demo)</div>
+		</div>
+		<div class="stage"><span class="num">2</span>
+			<h3>Supplier prices</h3><div class="who">Purchase · 3 suppliers quote</div>
+			<ul>
+				<li>Request for Quotation <span class="tag erp">ERPNext</span></li>
+				<li>Supplier Quotation + transport <span class="tag erp">ERPNext</span></li>
+				<li>Supplier comparison (landed / MT) <span class="tag exim">EXIM</span></li>
+			</ul>
+			<div class="gate"><b>Pick on landed cost:</b> 2,08,500 · <b>2,07,500</b> · 2,09,500. Lowest rate is not cheapest.</div>
+		</div>
+		<div class="stage"><span class="num">3</span>
+			<h3>Costing &amp; quote</h3><div class="who">Sales · price in USD</div>
+			<ul>
+				<li>Export Costing (margin, RoDTEP) <span class="tag ours">Ours</span></li>
+				<li>Quotation in USD, CIF <span class="tag erp">ERPNext</span></li>
+				<li>Proforma PDF <span class="tag ours">Ours</span></li>
+			</ul>
+			<div class="gate"><b>Internal only:</b> cost and margin never appear on the quotation or PDF.</div>
+		</div>
+		<div class="stage"><span class="num">4</span>
+			<h3>Order &amp; advance</h3><div class="who">Sales + Accounts</div>
+			<ul>
+				<li>Sales Order <span class="tag erp">ERPNext</span></li>
+				<li>Advance 30% (USD) <span class="tag erp">ERPNext</span></li>
+			</ul>
+			<div class="gate"><b>Money:</b> Advance Due → Advance Received. Unpaid past due = <span class="pill p-red">Overdue</span></div>
+		</div>
+	</div>
+
+	<div class="flow row2" style="margin-top:30px">
+		<div class="stage"><span class="num">5</span>
+			<h3>Buy &amp; receive</h3><div class="who">Purchase + Stores</div>
+			<ul>
+				<li>Purchase Order (linked to order) <span class="tag erp">ERPNext</span></li>
+				<li>Receipt with batch &amp; expiry <span class="tag erp">ERPNext</span></li>
+				<li>Quality Inspection <span class="tag erp">ERPNext</span></li>
+				<li>Purchase Invoice @ 0.1% GST <span class="tag erp">ERPNext</span></li>
+			</ul>
+			<div class="gate"><b>Gates:</b> no receipt without a passed QI. 0.1% GST starts a 90-day export clock.</div>
+		</div>
+		<div class="stage"><span class="num">6</span>
+			<h3>Ship</h3><div class="who">Export team · CHA · forwarder</div>
+			<ul>
+				<li>Export Shipment, container, charges <span class="tag exim">EXIM</span></li>
+				<li>Document tracker <span class="tag ours">Ours</span></li>
+				<li>Status: Planning → Loading → Shipped → Arrived → Delivered <span class="tag exim">EXIM</span></li>
+			</ul>
+			<div class="gate"><b>Blocked:</b> cannot mark Shipped without shipping bill, BL and vessel.</div>
+			<div class="demo"><span class="tag ref">TF-08</span> live demo shipment, Loading</div>
+		</div>
+		<div class="stage"><span class="num">7</span>
+			<h3>Invoice &amp; papers</h3><div class="who">Export team · Accounts</div>
+			<ul>
+				<li>Delivery Note + Sales Invoice <span class="tag exim">EXIM</span></li>
+				<li>Invoice &amp; packing list PDF <span class="tag ours">Ours</span></li>
+				<li>RoDTEP entry + BRC record (automatic) <span class="tag exim">EXIM</span></li>
+			</ul>
+			<div class="gate"><b>Papers:</b> each document has an owner and a due date; late ones turn <span class="pill p-red">red</span>.</div>
+		</div>
+		<div class="stage"><span class="num">8</span>
+			<h3>Get paid &amp; close</h3><div class="who">Accounts</div>
+			<ul>
+				<li>Balance 70% (USD) <span class="tag erp">ERPNext</span></li>
+				<li>BRC Management, part payments <span class="tag exim">EXIM</span> <span class="tag ours">fixed</span></li>
+				<li>RoDTEP claim <span class="tag exim">EXIM</span></li>
+				<li>Final Costing: net value <span class="tag exim">EXIM</span></li>
+			</ul>
+			<div class="demo"><span class="tag ref">TF-01</span> closed: net value after charges ₹3,29,600</div>
+		</div>
+	</div>
+
+	<div class="band" style="margin-top:22px">
+		<div>
+			<h2 style="margin-top:0">Watch tower: one look tells where every order stands</h2>
+			<div class="box">
+				<div class="tower">
+					<div class="t"><h4>Order Status</h4><span class="tag ours">Ours</span><div class="note" style="margin-top:4px">One row per order. Documents · Goods · Money, plus one "Next action".</div></div>
+					<div class="t"><h4>GST 90-Day Tracker</h4><span class="tag ours">Ours</span><div class="note" style="margin-top:4px">Days left to export 0.1% purchases. TF-07: 10 days.</div></div>
+					<div class="t"><h4>Documents Due</h4><span class="tag ours">Ours</span><div class="note" style="margin-top:4px">Missing papers, late first. TF-04: Final BL, CoO.</div></div>
+					<div class="t"><h4>Alerts &amp; dashboards</h4><span class="tag ours">Ours</span><div class="note" style="margin-top:4px">Daily in-app alerts. Owner / Money dashboards: step 8.</div></div>
+				</div>
+				<div class="note">
+					<span class="pill p-green">green</span> done &nbsp; <span class="pill p-amber">amber</span> waiting &nbsp; <span class="pill p-red">red</span> late or overdue. Limits (90 days, 15-day warning, 9 months, RoDTEP date) live in <b>TrusFarm Demo Settings</b>.
+				</div>
+			</div>
+		</div>
+		<div>
+			<h2 style="margin-top:0">Orders frozen at every stage</h2>
+			<div class="box" style="font-size:12px">
+				<div><span class="tag ref">TF-01</span> closed · <span class="tag ref">TF-02</span> delivered, paid · <span class="tag ref">TF-03</span> arrived, <span class="pill p-red">overdue</span></div>
+				<div style="margin-top:5px"><span class="tag ref">TF-04</span> shipped, <span class="pill p-red">2 late papers</span> · <span class="tag ref">TF-05</span> shipped · <span class="tag ref">TF-06</span> <span class="tag ref">TF-08</span> loading</div>
+				<div style="margin-top:5px"><span class="tag ref">TF-07</span> planning, <span class="pill p-amber">GST 10 days</span> · <span class="tag ref">TF-09</span> awaiting goods · <span class="tag ref">TF-10</span> <span class="pill p-red">advance overdue</span></div>
+				<div style="margin-top:5px"><span class="tag ref">TF-11</span> quote waiting · <span class="tag ref">TF-12</span> live inquiry · <span class="tag ref">TF-13</span> lost · <span class="tag ref">TF-14</span> RFQ, 1 supplier silent · 16 leads</div>
+			</div>
+		</div>
+	</div>
+
+	<h2>Live demo path (presenter)</h2>
+	<div class="path">
+		<div>Owner dashboard<em>where we stand</em></div>
+		<div>TF-12 inquiry &amp; RFQ<em>stage 1–2</em></div>
+		<div>Supplier comparison<em>landed / MT</em></div>
+		<div>Costing, USD quote, proforma PDF<em>stage 3</em></div>
+		<div>Sales Order &amp; advance<em>stage 4</em></div>
+		<div>PO to Saurvali<em>stage 5</em></div>
+		<div>TF-08 shipment, CHA, forwarder<em>stage 6</em></div>
+		<div>Doc tracker, invoice &amp; packing PDF<em>stage 7</em></div>
+		<div>Shipped blocked, then allowed<em>the gate</em></div>
+		<div>Order Status, Money, BRC<em>watch tower</em></div>
+		<div>TF-01 RoDTEP &amp; ₹3,29,600<em>stage 8</em></div>
+	</div>
+
+	<div class="band" style="margin-top:18px">
+		<div>
+			<h2 style="margin-top:0">Keep the flow ready: morning of the demo</h2>
+			<div class="box">
+				<ol class="steps">
+					<li>Start the site: <code>cd ~/frappe-benches/flitz_interactive &amp;&amp; bench start</code></li>
+					<li>Backup first: <code>bench --site trusfarm.local backup --with-files</code></li>
+					<li>Clear yesterday's demo: <code>bench --site trusfarm.local demo-data reset</code> (shows counts, asks y/N; masters stay)</li>
+					<li>Build fresh data, dated from today: <code>bench --site trusfarm.local demo-data create</code></li>
+					<li>Prove it: <code>bench --site trusfarm.local demo-data check</code> and <code>bench --site trusfarm.local execute trusfarm_demo.tests.step7_checks.run</code> (all PASS)</li>
+					<li>Open Order Status once to warm it up, then log in as the demo user.</li>
+				</ol>
+				<div class="note">All dates are relative to today, so overdue, late and "10 days left" stay true on any demo day.</div>
+			</div>
+		</div>
+		<div>
+			<h2 style="margin-top:0">Rules that keep it clean</h2>
+			<div class="box">
+				<ul class="rules">
+					<li>Change screens only in <b>trusfarm_demo</b> (property setters, custom fields); never edit ERPNext, India Compliance or EXIM.</li>
+					<li>Create records only through normal documents; never fix numbers in the database.</li>
+					<li>Every demo record carries a <b>Demo Ref</b>, so reset removes exactly the demo and nothing else.</li>
+					<li>GST e-invoice, e-waybill and GST APIs stay off. Emails stay muted.</li>
+					<li>After a live demo, run reset + create to put TF-08 and TF-12 back.</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

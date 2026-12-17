@@ -1,0 +1,176 @@
+{#- Shared look for the TrusFarm export print formats (A4). A label is printed only when its
+    value exists, so missing data never leaves an empty label behind. -#}
+
+{% macro styles() -%}
+<style>
+	@page { size: A4; margin: 12mm 12mm 16mm 12mm; }
+	.print-format { padding: 0 !important; max-width: none !important; }
+	.tf-doc { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9pt; line-height: 1.35; color: #1f2328; }
+	.tf-doc * { box-sizing: border-box; }
+	.tf-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #930007; padding-bottom: 6px; margin-bottom: 8px; }
+	.tf-logo { height: 34px; width: auto; display: block; }
+	.tf-title { text-align: right; }
+	.tf-title h1 { font-size: 15pt; letter-spacing: .06em; margin: 0; color: #930007; font-weight: 700; }
+	.tf-title div { font-size: 8.5pt; color: #57606a; margin-top: 2px; }
+	.tf-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #c9ced4; }
+	.tf-grid > div { padding: 6px 8px; min-width: 0; }
+	.tf-grid > div + div { border-left: 1px solid #c9ced4; }
+	.tf-grid.tf-rows > div:nth-child(n+3) { border-top: 1px solid #c9ced4; }
+	.tf-grid.tf-rows > div:nth-child(odd) { border-left: 0; }
+	.tf-label { font-size: 7pt; text-transform: uppercase; letter-spacing: .05em; color: #57606a; margin-bottom: 2px; }
+	.tf-party b { font-size: 9.5pt; }
+	.tf-party div { overflow-wrap: anywhere; }
+	.tf-kv { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #c9ced4; border-top: 0; }
+	.tf-kv > div { padding: 5px 8px; border-top: 1px solid #c9ced4; min-width: 0; overflow-wrap: anywhere; }
+	.tf-kv > div:nth-child(3n+2), .tf-kv > div:nth-child(3n+3) { border-left: 1px solid #c9ced4; }
+	.tf-kv > div:nth-child(-n+3) { border-top: 0; }
+	table.tf-items { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+	table.tf-items th { background: #f3f4f6; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .03em; color: #3a3f44; text-align: left; }
+	table.tf-items th, table.tf-items td { border: 1px solid #c9ced4; padding: 5px 6px; vertical-align: top; overflow-wrap: anywhere; }
+	table.tf-items td.num, table.tf-items th.num { text-align: right; white-space: nowrap; }
+	table.tf-items th.num { white-space: normal; }
+	table.tf-items td.num .tf-sub { white-space: normal; }
+	table.tf-items tfoot td { font-weight: 700; background: #fafafa; }
+	table.tf-items tfoot tr.tf-tax td { font-weight: 400; background: #fff; }
+	.tf-sub { color: #57606a; font-size: 8pt; }
+	.tf-words { border: 1px solid #c9ced4; border-top: 0; padding: 5px 8px; }
+	.tf-block { margin-top: 8px; border: 1px solid #c9ced4; padding: 6px 8px; page-break-inside: avoid; }
+	.tf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; page-break-inside: avoid; }
+	.tf-two > .tf-block { margin-top: 0; }
+	.tf-lut { font-size: 8.5pt; }
+	.tf-sign { text-align: right; }
+	.tf-sign .tf-space { height: 46px; }
+</style>
+{%- endmacro %}
+
+{% macro header(ctx, title, subtitle) -%}
+<div class="tf-head">
+	<div>{% if ctx.logo %}<img class="tf-logo" src="{{ ctx.logo }}" alt="TrusFarm">{% else %}<b style="font-size:14pt">{{ ctx.exporter.name }}</b>{% endif %}</div>
+	<div class="tf-title"><h1>{{ title }}</h1>{% if subtitle %}<div>{{ subtitle }}</div>{% endif %}</div>
+</div>
+{%- endmacro %}
+
+{% macro party(label, p, extra=[]) -%}
+<div class="tf-party">
+	<div class="tf-label">{{ label }}</div>
+	{% if p.name %}<b>{{ p.name }}</b>{% endif %}
+	{% for line in p.address %}<div>{{ line }}</div>{% endfor %}
+	{% for item in extra %}{% if item[1] %}<div>{{ item[0] }}: <b>{{ item[1] }}</b></div>{% endif %}{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro parties(ctx, doc_label) -%}
+<div class="tf-grid">
+	{{ party("Exporter", ctx.exporter, [("IEC", ctx.exporter.iec), ("GSTIN", ctx.exporter.gstin), ("Email", ctx.exporter.email), ("Phone", ctx.exporter.phone)]) }}
+	<div class="tf-party">
+		<div class="tf-label">{{ doc_label }}</div>
+		<div>No.: <b>{{ ctx.number }}</b></div>
+		{% if ctx.date %}<div>Date: <b>{{ ctx.date }}</b></div>{% endif %}
+		{% if ctx.buyer_order %}<div>Buyer's order: <b>{{ ctx.buyer_order }}</b></div>{% endif %}
+		{% if ctx.valid_till %}<div>Valid until: <b>{{ ctx.valid_till }}</b></div>{% endif %}
+		{% if ctx.incoterm %}<div>Incoterm: <b>{{ ctx.incoterm }}</b></div>{% endif %}
+	</div>
+</div>
+<div class="tf-grid" style="border-top:0">
+	{{ party("Buyer", ctx.buyer) }}
+	<div class="tf-party">
+		<div class="tf-label">Notify party</div>
+		{% if ctx.notify_party %}{% for line in ctx.notify_party.split("\n") %}<div>{{ line }}</div>{% endfor %}{% else %}<div>Same as buyer</div>{% endif %}
+	</div>
+</div>
+{%- endmacro %}
+
+{#- shipping details as a 3-column grid; ctx.shipping_cells holds only filled values -#}
+{% macro shipping(ctx) -%}
+{% set cells = ctx.shipping_cells %}
+{% if cells %}
+<div class="tf-kv">
+	{% for c in cells %}<div><div class="tf-label">{{ c[0] }}</div>{{ c[1] }}</div>{% endfor %}
+	{% for _ in range((3 - cells|length % 3) % 3) %}<div></div>{% endfor %}
+</div>
+{% endif %}
+{% if ctx.containers or ctx.marks %}
+<div class="tf-kv" style="grid-template-columns: {{ '2fr 1fr' if ctx.containers and ctx.marks else '1fr' }}">
+	{% if ctx.containers %}<div><div class="tf-label">Containers and seals</div>
+		{% for c in ctx.containers %}<div>{{ c.number }}{% if c.size %} ({{ c.size }}){% endif %}{% if c.seal %} · Seal {{ c.seal }}{% endif %}</div>{% endfor %}</div>{% endif %}
+	{% if ctx.marks %}<div{% if ctx.containers %} style="border-left:1px solid #c9ced4"{% endif %}><div class="tf-label">Marks and numbers</div>{{ ctx.marks }}</div>{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro terms(ctx, show_bank=True) -%}
+{% if ctx.payment_terms or (show_bank and ctx.bank) %}
+<div class="tf-two">
+	<div class="tf-block">
+		<div class="tf-label">Payment terms</div>
+		{% for t in ctx.payment_terms %}<div>{{ t }}</div>{% else %}<div>As agreed</div>{% endfor %}
+	</div>
+	{% if show_bank and ctx.bank %}
+	<div class="tf-block">
+		<div class="tf-label">Bank details</div>
+		<div><b>{{ ctx.bank.bank }}</b>{% if ctx.bank.account_name %} · {{ ctx.bank.account_name }}{% endif %}</div>
+		{% if ctx.bank.account_no %}<div>Account no.: {{ ctx.bank.account_no }}</div>{% endif %}
+		{% if ctx.bank.swift %}<div>SWIFT: {{ ctx.bank.swift }}</div>{% endif %}
+		{% if ctx.bank.ifsc %}<div>IFSC: {{ ctx.bank.ifsc }}</div>{% endif %}
+		{% if ctx.bank.branch %}<div>{{ ctx.bank.branch }}</div>{% endif %}
+	</div>
+	{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro closing(ctx, note, show_lut=True) -%}
+{% set lut = ctx.lut if show_lut else "" %}
+<div class="tf-two">
+	{% if lut or note %}
+	<div class="tf-block tf-lut">
+		{% if lut %}<div class="tf-label">Declaration</div><div>{{ lut }}</div>{% endif %}
+		{% if note %}<div{% if lut %} style="margin-top:4px"{% endif %}>{{ note }}</div>{% endif %}
+	</div>
+	{% else %}<div></div>{% endif %}
+	<div class="tf-block tf-sign">
+		<div>For <b>{{ ctx.exporter.name }}</b></div>
+		<div class="tf-space"></div>
+		<div class="tf-sub">Authorised signatory</div>
+	</div>
+</div>
+{%- endmacro %}
+
+{#- ---- purchase cycle (RFQ, Purchase Order, Goods Receipt Note, Purchase Invoice) ---- -#}
+
+{% macro purchase_parties(ctx, doc_label, supplier_label="Supplier") -%}
+<div class="tf-grid">
+	{{ party("Buyer", ctx.company, [("GSTIN", ctx.company.gstin)]) }}
+	<div class="tf-party">
+		<div class="tf-label">{{ doc_label }}</div>
+		<div>No.: <b>{{ ctx.number }}</b></div>
+		{% if ctx.date %}<div>Date: <b>{{ ctx.date }}</b></div>{% endif %}
+	</div>
+</div>
+<div class="tf-grid" style="border-top:0">
+	{% if ctx.supplier %}
+		{{ party(supplier_label, ctx.supplier, [("GSTIN", ctx.supplier.gstin)]) }}
+	{% else %}
+		<div class="tf-party"><div class="tf-label">{{ supplier_label }}s invited</div>
+			{% for s in ctx.invited %}<div>{{ s }}</div>{% else %}<div>—</div>{% endfor %}</div>
+	{% endif %}
+	<div class="tf-party">
+		<div class="tf-label">Deliver to</div>
+		{% for line in ctx.delivery %}<div>{% if loop.first %}<b>{{ line }}</b>{% else %}{{ line }}{% endif %}</div>{% endfor %}
+	</div>
+</div>
+{% if ctx.details %}
+<div class="tf-kv">
+	{% for c in ctx.details %}<div><div class="tf-label">{{ c[0] }}</div>{{ c[1] }}</div>{% endfor %}
+	{% for _ in range((3 - ctx.details|length % 3) % 3) %}<div></div>{% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{#- item description cell shared by the purchase formats -#}
+{% macro purchase_description(r, show_specs=False) -%}
+<b>{{ r.description }}</b>
+{% if r.grade %}<div class="tf-sub">Grade: {{ r.grade }}</div>{% endif %}
+{% if show_specs and r.specs %}<div class="tf-sub">Quality: {{ r.specs | join("; ") }}</div>{% endif %}
+{%- endmacro %}
+

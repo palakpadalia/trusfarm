@@ -1,0 +1,43 @@
+{#- Purchase Order to the chosen supplier: INR rates, GST per line, quality limits. -#}
+{% import "trusfarm_demo/templates/print/export_macros.html" as ex %}
+{% set ctx = purchase_print_context(doc) %}
+{{ ex.styles() }}
+<div class="tf-doc">
+	{{ ex.header(ctx, "PURCHASE ORDER", "") }}
+	{{ ex.purchase_parties(ctx, "Purchase order") }}
+	<table class="tf-items">
+		<colgroup><col style="width:4%"><col style="width:32%"><col style="width:10%"><col style="width:10%"><col style="width:12%"><col style="width:15%"><col style="width:17%"></colgroup>
+		<thead><tr><th>#</th><th>Item and quality</th><th>HSN</th><th class="num">Qty (MT)</th><th class="num">Rate / MT</th><th class="num">GST</th><th class="num">Amount (INR)</th></tr></thead>
+		<tbody>
+		{% for r in ctx.lines %}
+			<tr>
+				<td>{{ loop.index }}</td>
+				<td>{{ ex.purchase_description(r, show_specs=True) }}{% if r.bags %}<div class="tf-sub">{{ "{:,}".format(r.bags) }} bags of 25 kg</div>{% endif %}{% if r.required_by %}<div class="tf-sub">Deliver by {{ r.required_by }}</div>{% endif %}</td>
+				<td>{{ r.hsn }}</td>
+				<td class="num">{{ "{:,.3f}".format(r.qty_mt) }}</td>
+				<td class="num">{{ ctx.money(r.rate) }}</td>
+				<td class="num">{% if r.gst_rate %}{{ "{:g}".format(r.gst_rate) }}%<div class="tf-sub">{{ ctx.money(r.gst_amount) }}</div>{% else %}—{% endif %}</td>
+				<td class="num">{{ ctx.money(r.taxable) }}</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+		<tfoot>
+			<tr><td colspan="6">Taxable value</td><td class="num">{{ ctx.money(ctx.net_total) }}</td></tr>
+			{% for t in ctx.taxes %}<tr class="tf-tax"><td colspan="6">{{ t.description }}</td><td class="num">{{ ctx.money(t.amount) }}</td></tr>{% endfor %}
+			<tr><td colspan="6">Total (INR)</td><td class="num">{{ ctx.money(ctx.grand_total) }}</td></tr>
+		</tfoot>
+	</table>
+	{% if ctx.in_words %}<div class="tf-words"><span class="tf-label">Amount in words</span> {{ ctx.in_words }}</div>{% endif %}
+	<div class="tf-two">
+		<div class="tf-block">
+			<div class="tf-label">Payment terms</div>
+			{% for t in ctx.payment_terms %}<div>{{ t }}</div>{% else %}<div>As agreed</div>{% endfor %}
+		</div>
+		<div class="tf-block">
+			<div class="tf-label">Supply conditions</div>
+			<div>Goods must meet the quality limits above; each lot is tested on receipt and may be rejected. Packing in 25 kg PP bags. Please quote this order number on your invoice and delivery challan.</div>
+		</div>
+	</div>
+	{% if ctx.terms %}<div class="tf-block"><div class="tf-label">Terms</div>{{ ctx.terms }}</div>{% endif %}
+	{{ ex.closing(ctx, "", show_lut=False) }}
+</div>

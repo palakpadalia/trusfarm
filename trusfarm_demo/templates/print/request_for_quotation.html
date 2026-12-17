@@ -1,0 +1,30 @@
+{#- Request for Quotation: what TrusFarm needs, for suppliers to quote on. No prices. -#}
+{% import "trusfarm_demo/templates/print/export_macros.html" as ex %}
+{% set ctx = purchase_print_context(doc) %}
+{{ ex.styles() }}
+<div class="tf-doc">
+	{{ ex.header(ctx, "REQUEST FOR QUOTATION", "Please quote your best rate") }}
+	{{ ex.purchase_parties(ctx, "Request for quotation") }}
+	<table class="tf-items">
+		<colgroup><col style="width:5%"><col style="width:53%"><col style="width:12%"><col style="width:14%"><col style="width:16%"></colgroup>
+		<thead><tr><th>#</th><th>Item and quality required</th><th>HSN</th><th class="num">Qty (MT)</th><th class="num">Required by</th></tr></thead>
+		<tbody>
+		{% for r in ctx.lines %}
+			<tr>
+				<td>{{ loop.index }}</td>
+				<td>{{ ex.purchase_description(r, show_specs=True) }}</td>
+				<td>{{ r.hsn }}</td>
+				<td class="num">{{ "{:,.3f}".format(r.qty_mt) }}</td>
+				<td class="num">{{ r.required_by or "—" }}</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% if ctx.message %}<div class="tf-block"><div class="tf-label">Message</div>{{ ctx.message }}</div>{% endif %}
+	<div class="tf-block">
+		<div class="tf-label">Please include in your quotation</div>
+		<div>Rate per MT (INR), ex-works or delivered to the address above, GST rate (0.1% for supplies to a merchant exporter where applicable), packing (25 kg PP bags), earliest delivery date and validity of the offer.</div>
+	</div>
+	{% if ctx.terms %}<div class="tf-block"><div class="tf-label">Terms</div>{{ ctx.terms }}</div>{% endif %}
+	{{ ex.closing(ctx, "", show_lut=False) }}
+</div>
